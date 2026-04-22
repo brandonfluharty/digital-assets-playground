@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Assets Playground · The Purposeful Performer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --dark: #000F22;
+    --dark-2: #0A1A2C;
+    --dark-3: #1E2A3C;
+    --gold: #FFD81D;
+    --gold-soft: rgba(255, 216, 29, 0.12);
+    --floral: #F4F0EA;
+    --white: #FFFFFF;
+    --muted: #AAB3BD;
+    --green: #22C55E;
+    --red: #EF4444;
+    --orange: #F59E0B;
+    --purple: #A855F7;
+    --blue: #3B82F6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+    background: var(--dark); color: var(--floral);
+    line-height: 1.6; font-size: 15px;
+  }
+
+  .hero {
+    padding: 44px 32px 36px; text-align: center;
+    background: linear-gradient(135deg, var(--dark) 0%, #0D1F35 55%, var(--dark) 100%);
+    border-bottom: 1px solid var(--dark-3);
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 44px); font-weight: 800;
+    color: var(--white); letter-spacing: -0.02em; line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .hero h1 .accent { color: var(--gold); }
+  .hero .eyebrow {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  .hero .subhead {
+    font-size: clamp(14px, 1.6vw, 17px); color: var(--muted);
+    max-width: 820px; margin: 0 auto;
+  }
+
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0,15,34,0.96); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--dark-3);
+    padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto;
+    scrollbar-width: thin; scrollbar-color: var(--dark-3) transparent;
+  }
+  .nav::-webkit-scrollbar { height: 6px; }
+  .nav::-webkit-scrollbar-thumb { background: var(--dark-3); border-radius: 3px; }
+  .nav button {
+    flex-shrink: 0; padding: 9px 14px; font-family: inherit; font-weight: 700;
+    font-size: 12.5px; color: var(--muted); background: transparent;
+    border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .nav button:hover { color: var(--white); background: var(--dark-2); }
+  .nav button.active {
+    color: var(--dark); background: var(--gold); border-color: var(--gold);
+  }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  section.panel { display: none; animation: fadeIn 0.25s ease; }
+  section.panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .panel-header { margin-bottom: 22px; }
+  .panel-header h2 {
+    font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: var(--white);
+    letter-spacing: -0.015em; line-height: 1.2; margin-bottom: 8px;
+  }
+  .panel-header h2 .accent { color: var(--gold); }
+  .panel-header p { color: var(--muted); font-size: 14.5px; max-width: 820px; }
+
+  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
+  .grid.wide-inputs { grid-template-columns: 420px 1fr; }
+  .grid.single { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 22px;
+  }
+  .card h3 {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  .card h4 {
+    font-size: 10.5px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin: 16px 0 10px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--floral); margin-bottom: 6px; font-weight: 600;
+  }
+  .field label .val {
+    color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 6px;
+    background: var(--dark-3); border-radius: 3px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--gold); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(255,216,29,0.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; background: var(--gold);
+    border-radius: 50%; cursor: pointer; border: none;
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%; padding: 8px 10px; background: var(--dark);
+    border: 1px solid var(--dark-3); border-radius: 6px;
+    color: var(--white); font-family: inherit; font-size: 13px;
+  }
+
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .toggle-row button {
+    flex: 1; min-width: 80px; padding: 8px 10px; background: var(--dark-3);
+    color: var(--floral); border: 1px solid var(--dark-3); border-radius: 6px;
+    font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toggle-row button:hover { border-color: var(--gold); color: var(--white); }
+  .toggle-row button.on {
+    background: var(--gold); color: var(--dark); border-color: var(--gold);
+  }
+
+  .chart-wrap {
+    position: relative; min-height: 320px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 12px; padding: 18px;
+  }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-top: 18px;
+  }
+  .metric {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px;
+  }
+  .metric .label {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+  }
+  .metric .value {
+    font-size: 22px; font-weight: 800; color: var(--white);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric.hero-metric .value { color: var(--gold); font-size: 28px; }
+  .metric.positive .value { color: var(--green); }
+  .metric.negative .value { color: var(--red); }
+  .metric.warning .value { color: var(--orange); }
+
+  .callout {
+    margin-top: 18px; padding: 16px 18px; border-radius: 10px;
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    color: var(--floral); font-size: 14px; line-height: 1.6;
+  }
+  .callout.green {
+    background: rgba(34,197,94,0.08); border-left-color: var(--green);
+  }
+  .callout.red {
+    background: rgba(239,68,68,0.08); border-left-color: var(--red);
+  }
+  .callout.orange {
+    background: rgba(245,158,11,0.08); border-left-color: var(--orange);
+  }
+  .callout strong { color: var(--white); }
+
+  .risk-meter {
+    position: relative; height: 28px; margin: 22px 0 10px;
+    border-radius: 14px; overflow: hidden;
+  }
+  .risk-meter .bands {
+    position: absolute; inset: 0; display: flex;
+  }
+  .risk-meter .band {
+    color: var(--dark); font-weight: 800; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .risk-meter .needle {
+    position: absolute; top: -8px; width: 3px; height: 44px;
+    background: var(--white); box-shadow: 0 0 8px rgba(255,255,255,0.9);
+    transform: translateX(-1.5px); transition: left 0.25s ease;
+  }
+  .risk-meter .needle::before {
+    content: ''; position: absolute; top: -6px; left: -5px;
+    width: 13px; height: 13px; background: var(--white);
+    transform: rotate(45deg); border: 2px solid var(--dark);
+  }
+
+  .corr-matrix {
+    display: grid; grid-template-columns: 130px repeat(6, 1fr);
+    gap: 3px; font-size: 12.5px;
+  }
+  .corr-cell {
+    padding: 10px 8px; text-align: center; font-weight: 700;
+    border-radius: 5px; background: var(--dark-3);
+  }
+  .corr-cell.header {
+    color: var(--gold); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.08em; background: transparent; padding: 8px 4px;
+  }
+  .corr-cell.row-header {
+    background: transparent; color: var(--gold); text-align: right; padding-right: 12px;
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .bucket-row {
+    display: grid; grid-template-columns: 1fr 110px 140px 60px;
+    gap: 10px; padding: 10px 0; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+  }
+  .bucket-row .b-name { font-weight: 600; color: var(--white); }
+  .bucket-row .b-val { text-align: right; color: var(--floral); font-variant-numeric: tabular-nums; }
+  .bucket-row .b-pct { text-align: right; color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bucket-row .b-bar {
+    height: 6px; background: var(--dark-3); border-radius: 3px; overflow: hidden;
+  }
+  .bucket-row .b-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold) 0%, var(--orange) 100%);
+    transition: width 0.25s ease;
+  }
+
+  .pv-summary {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px;
+  }
+  .pv-card {
+    padding: 18px; border-radius: 10px; border: 1px solid var(--dark-3);
+    background: var(--dark-2);
+  }
+  .pv-card .ttl {
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-bottom: 8px;
+  }
+  .pv-card .big {
+    font-size: 26px; font-weight: 800; color: var(--white);
+    font-variant-numeric: tabular-nums; margin-bottom: 4px;
+  }
+  .pv-card .sub { font-size: 12.5px; color: var(--muted); }
+  .pv-card.score { border-left: 3px solid var(--gold); }
+  .pv-card.score .big { color: var(--gold); }
+  .pv-card.streams { border-left: 3px solid var(--green); }
+  .pv-card.streams .big { color: var(--green); }
+  .pv-card.risk { border-left: 3px solid var(--orange); }
+  .pv-card.risk .big { color: var(--orange); }
+
+  /* Twin */
+  .twin-wrap {
+    display: grid; grid-template-columns: 320px 1fr; gap: 24px;
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 14px; padding: 24px;
+  }
+  .twin-intro { padding: 10px 0; }
+  .twin-avatar {
+    width: 120px; height: 120px; border-radius: 50%; overflow: hidden;
+    border: 2px solid var(--gold); margin-bottom: 16px;
+  }
+  .twin-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .twin-intro h3 {
+    font-size: 17px; color: var(--white); font-weight: 800;
+    margin-bottom: 10px; letter-spacing: -0.01em;
+  }
+  .twin-intro p { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+  .twin-intro .scope-note {
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    padding: 10px 12px; border-radius: 6px; margin-top: 12px;
+    font-size: 12.5px; color: var(--floral);
+  }
+  .twin-intro .scope-note strong { color: var(--gold); }
+
+  .chat-card {
+    background: var(--dark); border: 1px solid var(--dark-3);
+    border-radius: 10px; display: flex; flex-direction: column;
+    min-height: 500px;
+  }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 18px; max-height: 420px;
+  }
+  .msg {
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 10px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .msg.twin {
+    background: var(--dark-2); border-left: 3px solid var(--gold);
+    color: var(--floral);
+  }
+  .msg.twin strong { color: var(--white); }
+  .msg.user {
+    background: var(--dark-3); border-right: 3px solid var(--floral);
+    color: var(--white); margin-left: 40px; text-align: right;
+  }
+  .msg .msg-meta {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 6px;
+  }
+  .suggested {
+    padding: 14px 18px; border-top: 1px solid var(--dark-3);
+    display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2);
+  }
+  .suggested button {
+    padding: 7px 12px; background: var(--dark-3); border: 1px solid transparent;
+    color: var(--floral); border-radius: 6px; font-family: inherit;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .suggested button:hover {
+    background: var(--gold-soft); border-color: var(--gold); color: var(--white);
+  }
+  .claude-cta {
+    padding: 14px 18px; display: flex; align-items: center;
+    justify-content: space-between; background: linear-gradient(90deg, rgba(255,216,29,0.05) 0%, transparent 100%);
+    border-top: 1px solid var(--dark-3); gap: 14px; flex-wrap: wrap;
+  }
+  .claude-cta .txt { font-size: 12.5px; color: var(--floral); flex: 1; }
+  .claude-cta .txt strong { color: var(--white); }
+  .claude-cta a {
+    padding: 8px 14px; background: var(--gold); color: var(--dark);
+    font-weight: 800; font-size: 12px; border-radius: 6px;
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .chat-input {
+    display: flex; padding: 14px 18px; border-top: 1px solid var(--dark-3); gap: 10px;
+  }
+  .chat-input input {
+    flex: 1; padding: 10px 14px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 8px;
+    color: var(--white); font-family: inherit; font-size: 13.5px; outline: none;
+  }
+  .chat-input input:focus { border-color: var(--gold); }
+  .chat-input button {
+    padding: 10px 18px; background: var(--gold); color: var(--dark);
+    font-family: inherit; font-weight: 800; font-size: 12px;
+    border: none; border-radius: 8px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  .decision-tree {
+    display: grid; gap: 14px;
+  }
+  .dt-node {
+    padding: 20px; border-radius: 12px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); position: relative;
+  }
+  .dt-node.start { border-left: 4px solid var(--gold); }
+  .dt-node.path { border-left: 4px solid var(--blue); }
+  .dt-node.decision { border-left: 4px solid var(--orange); }
+  .dt-node.leaf { border-left: 4px solid var(--green); }
+  .dt-node .dt-label {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 6px;
+  }
+  .dt-node h4 {
+    font-size: 16px; color: var(--white); font-weight: 800;
+    margin-bottom: 8px; text-transform: none; letter-spacing: 0;
+  }
+  .dt-node p { font-size: 13.5px; color: var(--floral); margin-bottom: 10px; }
+  .dt-options {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;
+  }
+  .dt-btn {
+    padding: 10px 14px; background: var(--dark-3); border: 1px solid var(--dark-3);
+    color: var(--floral); font-family: inherit; font-weight: 700; font-size: 12.5px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s; text-align: left;
+  }
+  .dt-btn:hover { border-color: var(--gold); color: var(--white); background: var(--gold-soft); }
+
+  .tax-table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  .tax-table th, .tax-table td {
+    padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--dark-3);
+  }
+  .tax-table th {
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; background: var(--dark-3);
+  }
+  .tax-table td { color: var(--floral); }
+  .tax-table td strong { color: var(--white); }
+  .tax-table tbody tr:hover { background: rgba(255,216,29,0.03); }
+  .tax-pill {
+    display: inline-block; padding: 3px 9px; border-radius: 10px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .tax-pill.high { background: rgba(239,68,68,0.15); color: var(--red); }
+  .tax-pill.mid { background: rgba(245,158,11,0.15); color: var(--orange); }
+  .tax-pill.low { background: rgba(34,197,94,0.15); color: var(--green); }
+
+  footer {
+    margin-top: 40px; padding: 24px; text-align: center;
+    background: var(--dark-2); border-top: 1px solid var(--dark-3);
+    font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer strong { color: var(--gold); }
+
+  .disclaimer {
+    margin-top: 24px; padding: 16px 20px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 10px;
+    font-size: 12px; color: var(--muted); line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--floral); }
+
+  @media (max-width: 900px) {
+    .grid, .grid.wide-inputs { grid-template-columns: 1fr; gap: 16px; }
+    .twin-wrap { grid-template-columns: 1fr; }
+    .twin-avatar { width: 80px; height: 80px; }
+  }
+  @media (max-width: 700px) {
+    .pv-summary { grid-template-columns: 1fr; }
+    .corr-matrix { grid-template-columns: 90px repeat(6, 1fr); font-size: 10.5px; }
+    .corr-cell { padding: 8px 4px; }
+    .bucket-row { grid-template-columns: 1fr 70px 80px 50px; font-size: 11.5px; gap: 6px; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 28px 18px 22px; }
+    main { padding: 20px 14px 32px; }
+    .card { padding: 16px; }
+    .chart-wrap { padding: 12px; min-height: 280px; }
+  }
+  @media (max-width: 400px) {
+    .metric .value { font-size: 18px; }
+    .metric.hero-metric .value { font-size: 22px; }
+    .pv-card .big { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Learning Path 5 · Lesson 6 Companion</div>
+  <h1>The <span class="accent">Digital Assets</span> Playground</h1>
+  <p class="subhead">Eight tools to size a digital asset position in your portfolio without the maximalism, without the dismissal, and without the regret that comes from improvising the mechanics.</p>
+</div>
+
+<nav class="nav" id="nav">
+  <button class="active" data-target="s-size">📐 Allocation Sizer</button>
+  <button data-target="s-corr">Correlation Viewer</button>
+  <button data-target="s-core">Core + Satellite</button>
+  <button data-target="s-dca">DCA Calculator</button>
+  <button data-target="s-stress">Drawdown Stress Test</button>
+  <button data-target="s-tax">Tax Treatment</button>
+  <button data-target="s-custody">Self-Custody Tree</button>
+  <button data-target="s-twin">🎙 Ask the AI Twin</button>
+</nav>
+
+<main>
+
+<!-- ==================== ALLOCATION SIZER ==================== -->
+<section id="s-size" class="panel active">
+  <div class="panel-header">
+    <h2>Allocation Sizer: <span class="accent">How much is appropriate for your portfolio?</span></h2>
+    <p>Sophisticated allocators size digital assets in the 1–5% range. Retail voices push 20%+. Move the sliders. See where your inputs land you on the sizing spectrum — and what dollar amount that actually represents.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>Investable net worth <span class="val" id="sz-nw-v">$750,000</span></label>
+        <input type="range" id="sz-nw" min="50000" max="10000000" step="25000" value="750000" />
+      </div>
+      <div class="field">
+        <label>Years to retirement target <span class="val" id="sz-yrs-v">15</span></label>
+        <input type="range" id="sz-yrs" min="0" max="40" step="1" value="15" />
+      </div>
+      <div class="field">
+        <label>Risk tolerance (1 = conservative, 10 = aggressive) <span class="val" id="sz-risk-v">6</span></label>
+        <input type="range" id="sz-risk" min="1" max="10" step="1" value="6" />
+      </div>
+      <div class="field">
+        <label>Conviction in digital assets (1 = skeptical, 10 = high) <span class="val" id="sz-conv-v">6</span></label>
+        <input type="range" id="sz-conv" min="1" max="10" step="1" value="6" />
+      </div>
+      <div class="field">
+        <label>Employer stock % of NW <span class="val" id="sz-emp-v">25%</span></label>
+        <input type="range" id="sz-emp" min="0" max="80" step="1" value="25" />
+      </div>
+
+      <h4>Sizing philosophy presets</h4>
+      <div class="toggle-row">
+        <button id="sz-preset-min">Minimum viable</button>
+        <button id="sz-preset-endow" class="on">Endowment style</button>
+        <button id="sz-preset-growth">Growth tilt</button>
+      </div>
+    </div>
+    <div>
+      <div class="pv-summary">
+        <div class="pv-card score">
+          <div class="ttl">Recommended allocation</div>
+          <div class="big" id="sz-pct">3.0%</div>
+          <div class="sub" id="sz-pct-sub">Based on your inputs</div>
+        </div>
+        <div class="pv-card streams">
+          <div class="ttl">Dollar amount</div>
+          <div class="big" id="sz-amt">$22,500</div>
+          <div class="sub">Of your investable net worth</div>
+        </div>
+        <div class="pv-card risk">
+          <div class="ttl">Sizing bucket</div>
+          <div class="big" id="sz-bucket">Modest</div>
+          <div class="sub" id="sz-bucket-sub">Where you sit on the spectrum</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <h3>Sizing spectrum</h3>
+        <div class="risk-meter">
+          <div class="bands">
+            <div class="band" style="flex:0.15;background:linear-gradient(90deg,#0B2547,#16A34A);">None</div>
+            <div class="band" style="flex:0.15;background:linear-gradient(90deg,#16A34A,var(--green));">Minimum</div>
+            <div class="band" style="flex:0.20;background:linear-gradient(90deg,var(--green),var(--gold));">Modest</div>
+            <div class="band" style="flex:0.20;background:linear-gradient(90deg,var(--gold),var(--orange));">Growth</div>
+            <div class="band" style="flex:0.15;background:linear-gradient(90deg,var(--orange),#DC2626);">Heavy</div>
+            <div class="band" style="flex:0.15;background:linear-gradient(90deg,#DC2626,var(--red));">Max</div>
+          </div>
+          <div class="needle" id="sz-needle" style="left:20%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-top:4px;">
+          <span>0%</span><span>1%</span><span>3%</span><span>7%</span><span>15%</span><span>25%+</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap"><canvas id="sz-chart"></canvas></div>
+      <div class="callout" id="sz-callout"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CORRELATION VIEWER ==================== -->
+<section id="s-corr" class="panel">
+  <div class="panel-header">
+    <h2>Correlation Viewer: <span class="accent">Does digital really diversify?</span></h2>
+    <p>The diversification case for digital assets depends on correlation behavior relative to the rest of your portfolio. The long-run story is mixed. Correlation rose after 2020 as institutional money arrived. Here is what the matrix looks like across different regimes, so you can decide what to believe.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Time window</h3>
+    <div class="toggle-row">
+      <button class="cw-btn on" data-period="long">Long-run (10yr)</button>
+      <button class="cw-btn" data-period="post">Post-2020</button>
+      <button class="cw-btn" data-period="crisis">2022 Drawdown</button>
+      <button class="cw-btn" data-period="recent">Most recent 24mo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 id="corr-title">Correlation matrix: Long-run (10yr)</h3>
+    <p style="color:var(--muted);font-size:13px;margin:-8px 0 16px;">Correlation runs −1 (inverse) to +1 (lockstep). Lower absolute values mean better diversification. These are illustrative long-run averages based on publicly available data — actual correlations shift meaningfully across market regimes.</p>
+    <div class="corr-matrix" id="corr-grid"></div>
+    <div style="display:flex;gap:16px;margin-top:20px;font-size:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;"><span style="width:16px;height:16px;background:#16A34A;border-radius:4px;display:inline-block;"></span> Low / negative (good diversifier)</div>
+      <div style="display:flex;align-items:center;gap:6px;"><span style="width:16px;height:16px;background:#FFD81D;border-radius:4px;display:inline-block;"></span> Moderate</div>
+      <div style="display:flex;align-items:center;gap:6px;"><span style="width:16px;height:16px;background:#EF4444;border-radius:4px;display:inline-block;"></span> High (moves together)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h3>What the matrix is telling you</h3>
+    <p id="corr-narrative" style="color:var(--floral);font-size:14px;line-height:1.7;"></p>
+  </div>
+</section>
+
+<!-- ==================== CORE + SATELLITE ==================== -->
+<section id="s-core" class="panel">
+  <div class="panel-header">
+    <h2>Core + Satellite Builder: <span class="accent">Design a digital position with intent.</span></h2>
+    <p>The mature approach most sophisticated allocators take: Bitcoin as the core position, Ethereum as a smaller satellite, everything else as tiny, deliberate experiments. Move the sliders. See what your structure looks like and where the risk concentrations sit.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Structure your position</h3>
+      <div class="field">
+        <label>Total digital allocation <span class="val" id="cs-total-v">$25,000</span></label>
+        <input type="range" id="cs-total" min="1000" max="500000" step="1000" value="25000" />
+      </div>
+
+      <h4>Core (high conviction, long-term)</h4>
+      <div class="field">
+        <label>Bitcoin (BTC) <span class="val" id="cs-btc-v">70%</span></label>
+        <input type="range" id="cs-btc" min="0" max="100" step="5" value="70" />
+      </div>
+
+      <h4>Primary satellite</h4>
+      <div class="field">
+        <label>Ethereum (ETH) <span class="val" id="cs-eth-v">20%</span></label>
+        <input type="range" id="cs-eth" min="0" max="100" step="5" value="20" />
+      </div>
+
+      <h4>Experimental satellites (higher risk)</h4>
+      <div class="field">
+        <label>Large-cap altcoins (SOL, others) <span class="val" id="cs-alt-v">5%</span></label>
+        <input type="range" id="cs-alt" min="0" max="50" step="1" value="5" />
+      </div>
+      <div class="field">
+        <label>Stablecoins / yield <span class="val" id="cs-stable-v">5%</span></label>
+        <input type="range" id="cs-stable" min="0" max="50" step="1" value="5" />
+      </div>
+      <div id="cs-sum-warn" style="font-size:12px;font-weight:700;color:var(--gold);text-align:center;margin-top:8px;"></div>
+
+      <h4>Structure presets</h4>
+      <div class="toggle-row">
+        <button id="cs-preset-btconly">BTC only</button>
+        <button id="cs-preset-80-20" class="on">80/20</button>
+        <button id="cs-preset-diverse">Diversified</button>
+      </div>
+    </div>
+    <div>
+      <div class="pv-summary">
+        <div class="pv-card score">
+          <div class="ttl">Core conviction</div>
+          <div class="big" id="cs-core-pct">70%</div>
+          <div class="sub">In BTC + ETH</div>
+        </div>
+        <div class="pv-card streams">
+          <div class="ttl">Satellite risk</div>
+          <div class="big" id="cs-sat-pct">10%</div>
+          <div class="sub">In higher-beta positions</div>
+        </div>
+        <div class="pv-card risk">
+          <div class="ttl">Expected vol</div>
+          <div class="big" id="cs-vol">75%</div>
+          <div class="sub">Annualized volatility</div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap:20px;">
+        <div class="chart-wrap"><canvas id="cs-pie"></canvas></div>
+        <div class="card">
+          <h3>Dollar breakdown</h3>
+          <div id="cs-buckets" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="callout" id="cs-callout"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DCA CALCULATOR ==================== -->
+<section id="s-dca" class="panel">
+  <div class="panel-header">
+    <h2>DCA Calculator: <span class="accent">Dollar-cost average into position over time.</span></h2>
+    <p>Lump-sum into a volatile asset at the wrong moment is the single most common way retail investors get wrecked. Dollar-cost averaging smooths entry price. Here is how different monthly amounts, durations, and outcome scenarios compound.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>DCA inputs</h3>
+      <div class="field">
+        <label>Monthly DCA amount <span class="val" id="dca-amt-v">$500</span></label>
+        <input type="range" id="dca-amt" min="50" max="10000" step="50" value="500" />
+      </div>
+      <div class="field">
+        <label>Duration (months) <span class="val" id="dca-mo-v">36</span></label>
+        <input type="range" id="dca-mo" min="6" max="120" step="6" value="36" />
+      </div>
+      <div class="field">
+        <label>Expected annual return <span class="val" id="dca-ret-v">15%</span></label>
+        <input type="range" id="dca-ret" min="-10" max="40" step="1" value="15" />
+      </div>
+      <div class="field">
+        <label>Annual volatility <span class="val" id="dca-vol-v">70%</span></label>
+        <input type="range" id="dca-vol" min="20" max="120" step="5" value="70" />
+      </div>
+
+      <h4>Outcome scenarios</h4>
+      <p style="font-size:12px;color:var(--muted);margin-top:-4px;">Digital assets are notoriously path-dependent. Three scenarios plotted — expected, optimistic, and pessimistic.</p>
+    </div>
+    <div>
+      <div class="pv-summary">
+        <div class="pv-card score">
+          <div class="ttl">Total invested</div>
+          <div class="big" id="dca-invested">$18,000</div>
+          <div class="sub">Across the DCA period</div>
+        </div>
+        <div class="pv-card streams">
+          <div class="ttl">Expected ending</div>
+          <div class="big" id="dca-end">$23,800</div>
+          <div class="sub" id="dca-end-sub">+32% vs invested</div>
+        </div>
+        <div class="pv-card risk">
+          <div class="ttl">Range</div>
+          <div class="big" id="dca-range">12K–38K</div>
+          <div class="sub">25th to 75th pctile</div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="dca-chart"></canvas></div>
+      <div class="callout" id="dca-callout"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DRAWDOWN STRESS TEST ==================== -->
+<section id="s-stress" class="panel">
+  <div class="panel-header">
+    <h2>Drawdown Stress Test: <span class="accent">Could you hold through a 2022?</span></h2>
+    <p>Bitcoin fell 76% in 2022. Ethereum fell 82%. Smaller tokens fell 90%+ and many never recovered. Before you size a position, run it against a realistic drawdown and see whether the dollar loss is a line you can tolerate without panic-selling.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Stress inputs</h3>
+      <div class="field">
+        <label>Digital position size <span class="val" id="ss-pos-v">$30,000</span></label>
+        <input type="range" id="ss-pos" min="1000" max="1000000" step="1000" value="30000" />
+      </div>
+      <div class="field">
+        <label>Total investable NW <span class="val" id="ss-nw-v">$750,000</span></label>
+        <input type="range" id="ss-nw" min="50000" max="10000000" step="25000" value="750000" />
+      </div>
+      <div class="field">
+        <label>Drawdown scenario <span class="val" id="ss-dd-v">−70%</span></label>
+        <input type="range" id="ss-dd" min="-95" max="-20" step="5" value="-70" />
+        <div class="toggle-row" style="margin-top:8px;">
+          <button class="ss-preset" data-dd="-50">2018 (−50%)</button>
+          <button class="ss-preset" data-dd="-70">2022 (−70%)</button>
+          <button class="ss-preset" data-dd="-85">2014 (−85%)</button>
+          <button class="ss-preset" data-dd="-95">Black swan (−95%)</button>
+        </div>
+      </div>
+
+      <h4>Recovery assumption</h4>
+      <div class="field">
+        <label>Months to recovery <span class="val" id="ss-rec-v">36</span></label>
+        <input type="range" id="ss-rec" min="6" max="72" step="6" value="36" />
+      </div>
+    </div>
+    <div>
+      <div class="pv-summary">
+        <div class="pv-card score">
+          <div class="ttl">Position at bottom</div>
+          <div class="big" id="ss-bottom">$9,000</div>
+          <div class="sub">After the drawdown</div>
+        </div>
+        <div class="pv-card streams">
+          <div class="ttl">Dollar loss</div>
+          <div class="big" id="ss-loss">−$21,000</div>
+          <div class="sub" id="ss-loss-pct">−70% of position</div>
+        </div>
+        <div class="pv-card risk">
+          <div class="ttl">% of NW lost</div>
+          <div class="big" id="ss-nw-loss">2.8%</div>
+          <div class="sub">Of total net worth</div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="ss-chart"></canvas></div>
+      <div class="callout" id="ss-callout"></div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3>Historical drawdowns in context</h3>
+        <div style="display:grid;gap:10px;font-size:13px;">
+          <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:10px;padding:12px;background:var(--dark);border-radius:8px;border-left:3px solid var(--red);">
+            <div><strong style="color:var(--white);">2014 cycle</strong></div>
+            <div style="text-align:center;color:var(--red);font-weight:800;">−85%</div>
+            <div style="color:var(--muted);">Mt Gox failure, 18-month recovery</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:10px;padding:12px;background:var(--dark);border-radius:8px;border-left:3px solid var(--orange);">
+            <div><strong style="color:var(--white);">2018 cycle</strong></div>
+            <div style="text-align:center;color:var(--orange);font-weight:800;">−84%</div>
+            <div style="color:var(--muted);">ICO bubble collapse, 3-year recovery</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:10px;padding:12px;background:var(--dark);border-radius:8px;border-left:3px solid var(--red);">
+            <div><strong style="color:var(--white);">2022 cycle</strong></div>
+            <div style="text-align:center;color:var(--red);font-weight:800;">−76%</div>
+            <div style="color:var(--muted);">Terra, 3AC, FTX fallout, 2-year recovery</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAX TREATMENT ==================== -->
+<section id="s-tax" class="panel">
+  <div class="panel-header">
+    <h2>Tax Treatment Matrix: <span class="accent">Every digital decision has a tax consequence.</span></h2>
+    <p>Most retail investors discover the tax mechanics after they've triggered them. This matrix shows the baseline treatment for each type of digital asset activity under U.S. tax rules (2026) so you can plan the decision, not explain it after the fact.</p>
+  </div>
+
+  <div class="card">
+    <h3>U.S. tax treatment by activity type</h3>
+    <div style="overflow-x:auto;">
+      <table class="tax-table">
+        <thead>
+          <tr>
+            <th>Activity</th>
+            <th>Tax event?</th>
+            <th>Rate bucket</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Buy and hold (BTC, ETH)</strong></td>
+            <td>No</td>
+            <td><span class="tax-pill low">Deferred</span></td>
+            <td>No tax event until you sell, trade, or spend.</td>
+          </tr>
+          <tr>
+            <td><strong>Sell after 12+ months</strong></td>
+            <td>Yes — gain/loss</td>
+            <td><span class="tax-pill low">Long-term cap gains</span></td>
+            <td>0% / 15% / 20% federal bracket. Usually best treatment available.</td>
+          </tr>
+          <tr>
+            <td><strong>Sell within 12 months</strong></td>
+            <td>Yes — gain/loss</td>
+            <td><span class="tax-pill high">Ordinary income</span></td>
+            <td>Your marginal rate, up to 37% federal. Most painful outcome. Avoid if possible.</td>
+          </tr>
+          <tr>
+            <td><strong>Trade BTC → ETH (swap)</strong></td>
+            <td>Yes — realized gain</td>
+            <td><span class="tax-pill mid">Short or long</span></td>
+            <td>Crypto-to-crypto is a taxable event in the U.S. Most retail doesn't realize this until audit.</td>
+          </tr>
+          <tr>
+            <td><strong>Spend crypto on goods</strong></td>
+            <td>Yes — realized gain</td>
+            <td><span class="tax-pill mid">Short or long</span></td>
+            <td>Treated as a sale at fair market value. Every coffee bought in BTC is a taxable event.</td>
+          </tr>
+          <tr>
+            <td><strong>Staking rewards / yield</strong></td>
+            <td>Yes — at receipt</td>
+            <td><span class="tax-pill high">Ordinary income</span></td>
+            <td>Taxed as income at fair market value on receipt, then capital gain/loss when sold.</td>
+          </tr>
+          <tr>
+            <td><strong>Mining income</strong></td>
+            <td>Yes — at mining</td>
+            <td><span class="tax-pill high">Ordinary + self-employment</span></td>
+            <td>Hobbyist: ordinary. Business: self-employment tax also applies.</td>
+          </tr>
+          <tr>
+            <td><strong>Airdrops / forks received</strong></td>
+            <td>Yes — at receipt</td>
+            <td><span class="tax-pill high">Ordinary income</span></td>
+            <td>Fair market value at the time of receipt is ordinary income.</td>
+          </tr>
+          <tr>
+            <td><strong>Hold in spot ETF (IBIT, FBTC)</strong></td>
+            <td>No until sold</td>
+            <td><span class="tax-pill low">Same as sell</span></td>
+            <td>Traded like a stock. Can live in IRA/Roth. No crypto-specific record-keeping nightmare.</td>
+          </tr>
+          <tr>
+            <td><strong>BTC ETF in Roth IRA</strong></td>
+            <td>No</td>
+            <td><span class="tax-pill low">Tax-free forever</span></td>
+            <td>Gains compound tax-free and come out tax-free in retirement. Cleanest vehicle for many sellers.</td>
+          </tr>
+          <tr>
+            <td><strong>Tax-loss harvest</strong></td>
+            <td>Crystallizes loss</td>
+            <td><span class="tax-pill low">Offsets gains</span></td>
+            <td>Wash-sale rule does NOT currently apply to crypto (only to securities). Repurchase immediately.</td>
+          </tr>
+          <tr>
+            <td><strong>Gift crypto to family</strong></td>
+            <td>No event (under limit)</td>
+            <td><span class="tax-pill low">Carryover basis</span></td>
+            <td>2026 annual exclusion: $19,000/person. Recipient inherits your cost basis.</td>
+          </tr>
+          <tr>
+            <td><strong>Donate to charity (appreciated)</strong></td>
+            <td>No gain</td>
+            <td><span class="tax-pill low">Deduct FMV</span></td>
+            <td>Donate appreciated crypto directly. Avoid the gain, deduct the market value. Efficient move for large positions.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h3>The three biggest tax mistakes sellers make</h3>
+    <div style="display:grid;gap:14px;margin-top:12px;">
+      <div style="padding:16px;background:rgba(239,68,68,0.06);border-radius:10px;border-left:3px solid var(--red);">
+        <div style="color:var(--red);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Mistake 1</div>
+        <div style="color:var(--white);font-weight:700;margin-bottom:6px;">Trading altcoins inside the same wallet and assuming no tax owed.</div>
+        <div style="color:var(--floral);font-size:13.5px;">Every swap (BTC→ETH→SOL→USDC) is a taxable event at fair market value. Without accurate records, you are building a tax nightmare that compounds each year.</div>
+      </div>
+      <div style="padding:16px;background:rgba(239,68,68,0.06);border-radius:10px;border-left:3px solid var(--red);">
+        <div style="color:var(--red);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Mistake 2</div>
+        <div style="color:var(--white);font-weight:700;margin-bottom:6px;">Staking yield that compounds without tracking receipt date.</div>
+        <div style="color:var(--floral);font-size:13.5px;">You owe ordinary income tax on yield at the date of receipt, whether or not you've sold. Not tracking the fair market value at each reward event means you cannot accurately file — and IRS is now issuing letters specifically about unreported staking.</div>
+      </div>
+      <div style="padding:16px;background:rgba(239,68,68,0.06);border-radius:10px;border-left:3px solid var(--red);">
+        <div style="color:var(--red);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Mistake 3</div>
+        <div style="color:var(--white);font-weight:700;margin-bottom:6px;">Selling within 12 months and losing long-term treatment.</div>
+        <div style="color:var(--floral);font-size:13.5px;">The difference between selling at month 11 and month 13 can be the difference between a 37% ordinary rate and a 15% long-term rate. If the position is green and near the holding-period line, waiting out the clock is often the single highest-ROI financial move you can make.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer" style="margin-top:20px;">
+    <strong>Tax disclaimer:</strong> This matrix reflects U.S. federal tax treatment under current rules (as of 2026) and is educational. Tax law changes frequently. State taxes add another layer. Cost-basis tracking for decentralized swaps, DeFi protocols, and cross-chain bridges is complex — engage a CPA who specializes in crypto before filing. Nothing here is personalized advice.
+  </div>
+</section>
+
+<!-- ==================== SELF-CUSTODY DECISION TREE ==================== -->
+<section id="s-custody" class="panel">
+  <div class="panel-header">
+    <h2>Self-Custody Decision Tree: <span class="accent">Where should your digital assets actually live?</span></h2>
+    <p>The custody question is one most retail investors answer by default rather than by decision — usually by leaving everything on the exchange where they bought it. Walk the tree. See which vehicle fits which position size and which use case.</p>
+  </div>
+
+  <div id="dt-container" class="decision-tree"></div>
+
+  <div class="card" style="margin-top:24px;">
+    <h3>Custody options compared</h3>
+    <div style="overflow-x:auto;">
+      <table class="tax-table">
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Best for</th>
+            <th>Security</th>
+            <th>Friction</th>
+            <th>Notable risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Spot ETF (IBIT, FBTC)</strong></td>
+            <td>Long-term BTC/ETH exposure, IRA eligibility</td>
+            <td><span class="tax-pill low">Very high</span></td>
+            <td><span class="tax-pill low">Minimal</span></td>
+            <td>Counterparty / fund wind-down</td>
+          </tr>
+          <tr>
+            <td><strong>Coinbase / Gemini (US exchange)</strong></td>
+            <td>Trading, DCA small positions (&lt; $25K)</td>
+            <td><span class="tax-pill mid">Moderate</span></td>
+            <td><span class="tax-pill low">Low</span></td>
+            <td>Exchange failure, frozen withdrawals</td>
+          </tr>
+          <tr>
+            <td><strong>Hot wallet (MetaMask)</strong></td>
+            <td>DeFi, active trading, small balances</td>
+            <td><span class="tax-pill mid">Moderate</span></td>
+            <td><span class="tax-pill mid">Medium</span></td>
+            <td>Phishing, malware, approval scams</td>
+          </tr>
+          <tr>
+            <td><strong>Hardware wallet (Ledger, Trezor)</strong></td>
+            <td>Long-term holdings above $25K</td>
+            <td><span class="tax-pill low">Very high</span></td>
+            <td><span class="tax-pill mid">Medium-high</span></td>
+            <td>Lost seed phrase, improper recovery</td>
+          </tr>
+          <tr>
+            <td><strong>Multisig (Casa, Unchained)</strong></td>
+            <td>Large positions ($250K+), family wealth</td>
+            <td><span class="tax-pill low">Maximum</span></td>
+            <td><span class="tax-pill high">High</span></td>
+            <td>Coordination complexity, service fees</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>Rule of thumb for strategic sellers:</strong> Start with spot ETFs inside tax-advantaged accounts if you just want exposure. Move to hardware wallet once the position exceeds what you would accept losing to an exchange failure. Multisig enters the conversation above $250K of holdings. Never self-custody an amount you cannot afford to lose to a human error with your seed phrase, because at some point in the next decade someone you know will.
+  </div>
+</section>
+
+<!-- ==================== AI TWIN ==================== -->
+<section id="s-twin" class="panel">
+  <div class="panel-header">
+    <h2>Ask the <span class="accent">AI Twin.</span></h2>
+    <p>Stuck on a concept from the lesson? Ask me. I'll answer in Brandon's voice on anything specific to Lesson 6. For deeper follow-ups, I'll hand you off to Claude.</p>
+  </div>
+  <div class="twin-wrap">
+    <div class="twin-intro">
+      <div class="twin-avatar"><img id="twin-avatar-img" alt="Brandon Fluharty" /></div>
+      <h3>Brandon's AI Twin</h3>
+      <p><strong style="color:var(--white);">I answer questions about Lesson 6 only.</strong> Digital asset sizing, correlation, core/satellite structure, DCA, drawdown math, tax treatment, and self-custody — the mechanics and the tradeoffs.</p>
+      <p>I'm built on Claude. Every question you ask can also be routed to Claude directly for a deeper conversation.</p>
+      <div class="scope-note">
+        <strong>Scope note:</strong> This Twin is trained on <em>Why the Smartest Money Is Quietly Moving Into Digital Assets</em>. If you ask something outside the lesson, I'll point you to the right place.
+      </div>
+    </div>
+    <div class="chat-card">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg twin">
+          <div class="msg-meta">AI TWIN</div>
+          Welcome — pick one of the suggestions below, or ask your own about Lesson 6.
+        </div>
+      </div>
+      <div class="suggested" id="suggested">
+        <button>How much should I allocate to digital?</button>
+        <button>Why BTC core + ETH satellite?</button>
+        <button>Should I DCA or lump-sum?</button>
+        <button>Is spot ETF better than self-custody?</button>
+        <button>What tax mistakes should I avoid?</button>
+        <button>How do I stress-test my position?</button>
+      </div>
+      <div class="claude-cta">
+        <div class="txt">
+          <strong>Want to go deeper?</strong> Any question can open in a full Claude conversation. Free to start, sign-in required.
+        </div>
+        <a href="https://claude.ai/signup" target="_blank" rel="noopener">Sign in to Claude</a>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chat-input" placeholder="Ask about the lesson..." />
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  <strong>A quick note:</strong> This tool is educational, not financial advice. It simplifies real portfolio mechanics, correlation behavior, tax rules, and projection math for illustration. Returns, correlations, and drawdowns shown are long-run approximations and do not reflect any specific portfolio or guarantee future results. Digital assets carry substantial risk of total loss. Consult a qualified CPA or financial advisor who understands digital assets before making decisions. No guarantees. It's your money, so it has to be your decision in the end.
+  <br><br>
+  <strong>*</strong> This tool was designed for U.S.-based strategic tech sellers. Tax treatment, account types, and vehicle availability referenced reflect U.S. rules as of 2026. If you're based outside the U.S., the principles still apply but the specific vehicles and tax mechanics won't match your jurisdiction.
+</div>
+</main>
+
+<footer>
+  <strong>THE PURPOSEFUL PERFORMER</strong> · purposefulperformer.com
+</footer>
+
+<script>
+// ---------- Shared ----------
+const DARK='#000F22', DARK2='#0A1A2C', DARK3='#1E2A3C';
+const GOLD='#FFD81D', FLORAL='#F4F0EA', WHITE='#FFFFFF', MUTED='#AAB3BD';
+const GREEN='#22C55E', RED='#EF4444', ORANGE='#F59E0B', BLUE='#3B82F6', PURPLE='#A855F7';
+const ASSET_COLORS = ['#FFD81D', '#F59E0B', '#22C55E', '#3B82F6', '#A855F7', '#EC4899', '#06B6D4', '#EF4444'];
+
+Chart.defaults.font.family = "'Open Sans', system-ui, sans-serif";
+Chart.defaults.color = FLORAL;
+Chart.defaults.borderColor = DARK3;
+
+function fmtMoney(v){
+  if (Math.abs(v) >= 1_000_000) return '$' + (v/1_000_000).toFixed(2) + 'M';
+  if (Math.abs(v) >= 1_000) return '$' + (v/1_000).toFixed(0) + 'K';
+  return '$' + Math.round(v).toLocaleString();
+}
+function fmtMoneyExact(v){ return '$' + Math.round(v).toLocaleString(); }
+function bind(id, fmt){
+  const el = document.getElementById(id);
+  const vEl = document.getElementById(id + '-v');
+  const upd = () => { vEl.textContent = fmt(+el.value); };
+  el.addEventListener('input', upd); upd(); return el;
+}
+function metric(label, value, hero=false, pos=false, neg=false, warn=false){
+  const cls = hero ? 'hero-metric' : pos ? 'positive' : neg ? 'negative' : warn ? 'warning' : '';
+  return `<div class="metric ${cls}"><div class="label">${label}</div><div class="value">${value}</div></div>`;
+}
+function lineCfg(labels, datasets, xt, yt){
+  return {
+    type:'line', data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{position:'top', labels:{color:WHITE, font:{weight:700}}},
+        tooltip:{backgroundColor:DARK2, borderColor:DARK3, borderWidth:1, titleColor:GOLD, bodyColor:FLORAL,
+          callbacks:{label:ctx=>ctx.dataset.label+': '+fmtMoney(ctx.parsed.y)}}
+      },
+      scales:{
+        x:{title:{display:!!xt, text:xt, color:MUTED}, grid:{color:DARK3}, ticks:{color:MUTED}},
+        y:{title:{display:!!yt, text:yt, color:MUTED}, grid:{color:DARK3},
+           ticks:{color:MUTED, callback:v=>fmtMoney(v)}}
+      }
+    }
+  };
+}
+
+// ---------- Nav ----------
+const charts = {};
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section.panel').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.target).classList.add('active');
+    setTimeout(() => {
+      Object.values(charts).forEach(c => c && c.resize());
+      sendHeight();
+    }, 80);
+  });
+});
+
+// ---------- iframe auto-resize ----------
+function sendHeight(){
+  try {
+    const h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight,
+      document.body.offsetHeight, document.documentElement.offsetHeight);
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'pp-playground-resize', height: h }, '*');
+    }
+  } catch(e) {}
+}
+window.addEventListener('load', () => { sendHeight(); setTimeout(sendHeight, 250); setTimeout(sendHeight, 800); });
+window.addEventListener('resize', sendHeight);
+document.addEventListener('input', sendHeight);
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => sendHeight());
+  ro.observe(document.body);
+}
+
+// ==================== ALLOCATION SIZER ====================
+function buildSize(){
+  const nw = +document.getElementById('sz-nw').value;
+  const yrs = +document.getElementById('sz-yrs').value;
+  const risk = +document.getElementById('sz-risk').value;
+  const conv = +document.getElementById('sz-conv').value;
+  const emp = +document.getElementById('sz-emp').value;
+
+  // Base allocation formula: scaled by risk * conviction, dampened by long horizon, reduced by existing concentration
+  const riskFactor = risk / 10;           // 0.1 to 1.0
+  const convFactor = (conv - 3) / 7;       // −0.29 to +1.0 (skeptical dials down below zero)
+  const horizonBoost = yrs >= 10 ? 1.15 : yrs >= 5 ? 1.0 : 0.65;
+  const empPenalty = emp > 30 ? 0.7 : emp > 20 ? 0.85 : 1.0;
+
+  let pct = Math.max(0, (riskFactor * 0.05 + convFactor * 0.06) * horizonBoost * empPenalty * 100);
+  pct = Math.min(pct, 20); // hard cap for safety at 20%
+
+  document.getElementById('sz-pct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('sz-amt').textContent = fmtMoney(nw * pct / 100);
+
+  // Sizing bucket
+  let bucket, bucketSub, needlePos;
+  if (pct < 0.5) { bucket = 'None'; bucketSub = 'Not appropriate right now'; needlePos = 5; }
+  else if (pct < 1.5) { bucket = 'Minimum'; bucketSub = 'Conservative toe-in-water'; needlePos = 18; }
+  else if (pct < 5) { bucket = 'Modest'; bucketSub = 'Endowment-style allocation'; needlePos = 38; }
+  else if (pct < 10) { bucket = 'Growth'; bucketSub = 'Higher conviction tilt'; needlePos = 60; }
+  else if (pct < 17) { bucket = 'Heavy'; bucketSub = 'Concentrated — know why'; needlePos = 80; }
+  else { bucket = 'Max'; bucketSub = 'Outside typical advisor ranges'; needlePos = 92; }
+
+  document.getElementById('sz-bucket').textContent = bucket;
+  document.getElementById('sz-bucket-sub').textContent = bucketSub;
+  document.getElementById('sz-needle').style.left = needlePos + '%';
+
+  // Chart: your allocation vs three benchmarks
+  const categories = ['Your allocation', 'BlackRock model', 'Endowment median', 'Retail average'];
+  const values = [pct, 2, 3, 8];
+
+  if (charts.sz) charts.sz.destroy();
+  charts.sz = new Chart(document.getElementById('sz-chart'), {
+    type:'bar',
+    data:{labels: categories, datasets:[{
+      data: values,
+      backgroundColor: [GOLD, BLUE, GREEN, ORANGE],
+      borderColor: DARK2, borderWidth: 1
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:DARK2, borderColor:DARK3, borderWidth:1, titleColor:GOLD, bodyColor:FLORAL,
+          callbacks:{label:ctx=>ctx.parsed.x.toFixed(1)+'% of investable NW'}},
+        title:{display:true, text:'Your sizing vs reference points', color:WHITE, font:{size:13, weight:700}}
+      },
+      scales:{
+        x:{title:{display:true, text:'% of investable net worth', color:MUTED}, grid:{color:DARK3}, ticks:{color:MUTED, callback:v=>v+'%'}},
+        y:{grid:{color:DARK3}, ticks:{color:MUTED, font:{weight:700}}}
+      }
+    }
+  });
+
+  // Callout
+  const c = document.getElementById('sz-callout');
+  if (pct < 0.5) {
+    c.className = 'callout';
+    c.innerHTML = `<strong>A zero allocation is a legitimate choice.</strong> Your inputs — low conviction, short horizon, or heavy existing concentration — suggest this asset class does not belong in your plan right now. Skipping it is not missing out. Skipping it is discipline.`;
+  } else if (pct < 2) {
+    c.className = 'callout green';
+    c.innerHTML = `<strong>Minimum-viable allocation (${pct.toFixed(1)}%).</strong> This is the size sophisticated allocators enter at — enough to meaningfully participate if the thesis plays out, small enough that a total loss costs less than 2% of net worth. Often the right place to start for a first-time allocator.`;
+  } else if (pct < 6) {
+    c.className = 'callout';
+    c.innerHTML = `<strong>Endowment-style allocation (${pct.toFixed(1)}%).</strong> This sits in the range most sophisticated institutional allocators now occupy. Meaningful upside participation, contained downside. A reasonable landing spot for a seller with medium-to-high conviction and adequate diversification elsewhere.`;
+  } else if (pct < 12) {
+    c.className = 'callout orange';
+    c.innerHTML = `<strong>Growth tilt (${pct.toFixed(1)}%).</strong> You are above the typical sophisticated allocator and into territory where a 70% drawdown costs more than 4% of net worth. Only defensible if your conviction is genuinely high, your horizon is long, and you have a thought-out thesis — not just optimism.`;
+  } else {
+    c.className = 'callout red';
+    c.innerHTML = `<strong>Heavy concentration (${pct.toFixed(1)}%).</strong> At this level, a realistic drawdown costs over ${(pct * 0.7).toFixed(1)}% of your investable net worth. This is the size that breaks retirement plans when cycles turn. Worth asking: is this conviction or enthusiasm? Cap most allocators wouldn't accept.`;
+  }
+}
+bind('sz-nw', v => fmtMoney(v));
+bind('sz-yrs', v => v);
+bind('sz-risk', v => v);
+bind('sz-conv', v => v);
+bind('sz-emp', v => v + '%');
+['sz-nw','sz-yrs','sz-risk','sz-conv','sz-emp'].forEach(id => document.getElementById(id).addEventListener('input', buildSize));
+
+function setSizePreset(p){
+  const presets = {
+    min: {risk: 4, conv: 4, emp: 25},
+    endow: {risk: 6, conv: 6, emp: 25},
+    growth: {risk: 8, conv: 8, emp: 15}
+  };
+  const m = presets[p];
+  Object.keys(m).forEach(k => {
+    document.getElementById('sz-'+k).value = m[k];
+    document.getElementById('sz-'+k+'-v').textContent = k === 'emp' ? m[k] + '%' : m[k];
+  });
+  document.querySelectorAll('#s-size .toggle-row button').forEach(b => b.classList.remove('on'));
+  document.getElementById('sz-preset-'+p).classList.add('on');
+  buildSize();
+}
+document.getElementById('sz-preset-min').addEventListener('click', () => setSizePreset('min'));
+document.getElementById('sz-preset-endow').addEventListener('click', () => setSizePreset('endow'));
+document.getElementById('sz-preset-growth').addEventListener('click', () => setSizePreset('growth'));
+buildSize();
+
+// ==================== CORRELATION VIEWER ====================
+const CORR_LABELS = ['BTC', 'ETH', 'S&P 500', 'Nasdaq', 'Bonds', 'Gold'];
+const CORR_PERIODS = {
+  long: {
+    title: 'Long-run (10yr)',
+    data: [
+      [1.00, 0.78, 0.22, 0.28, -0.05, 0.10],
+      [0.78, 1.00, 0.30, 0.38, -0.02, 0.05],
+      [0.22, 0.30, 1.00, 0.92, -0.10, -0.05],
+      [0.28, 0.38, 0.92, 1.00, -0.15, -0.08],
+      [-0.05, -0.02, -0.10, -0.15, 1.00, 0.15],
+      [0.10, 0.05, -0.05, -0.08, 0.15, 1.00]
+    ],
+    narrative: `Over a ten-year window, Bitcoin's correlation to equities sits around <strong style="color:var(--gold);">+0.22</strong> — low enough to contribute diversification but not zero. Ethereum tracks BTC at +0.78, which is why ETH behaves more like a high-beta version of the same bet than a true diversifier. Gold and bonds remain the cleanest diversifiers against equities. Over long windows, BTC has behaved as <em>partial</em> diversification and primarily as a growth-engine position.`
+  },
+  post: {
+    title: 'Post-2020',
+    data: [
+      [1.00, 0.85, 0.55, 0.62, 0.12, 0.18],
+      [0.85, 1.00, 0.60, 0.68, 0.15, 0.10],
+      [0.55, 0.60, 1.00, 0.94, 0.20, 0.05],
+      [0.62, 0.68, 0.94, 1.00, 0.18, 0.02],
+      [0.12, 0.15, 0.20, 0.18, 1.00, 0.25],
+      [0.18, 0.10, 0.05, 0.02, 0.25, 1.00]
+    ],
+    narrative: `Post-2020 is the era institutional money arrived, and correlation behavior shifted meaningfully. BTC to the S&P jumped from +0.22 long-run to <strong style="color:var(--orange);">+0.55</strong>. Why? Because BTC is now held primarily through vehicles institutions trade — spot ETFs, futures, and risk-parity portfolios. When the Fed tightens, the risk-off trade hits both tech equities and digital assets simultaneously. The diversification case is weaker than the decade average suggests.`
+  },
+  crisis: {
+    title: '2022 Drawdown',
+    data: [
+      [1.00, 0.92, 0.80, 0.85, 0.35, 0.25],
+      [0.92, 1.00, 0.82, 0.88, 0.32, 0.22],
+      [0.80, 0.82, 1.00, 0.96, 0.40, 0.10],
+      [0.85, 0.88, 0.96, 1.00, 0.42, 0.08],
+      [0.35, 0.32, 0.40, 0.42, 1.00, 0.30],
+      [0.25, 0.22, 0.10, 0.08, 0.30, 1.00]
+    ],
+    narrative: `During the 2022 drawdown, correlation went the wrong way. BTC's correlation to the Nasdaq spiked to <strong style="color:var(--red);">+0.85</strong>. Everything liquid sold at once. Bonds broke their usual negative correlation and also fell, because the drawdown was driven by rate hikes. In these regimes, the textbook diversifier stops diversifying. Gold held its uncorrelated profile better than any other asset. This is why sizing matters more than the diversification narrative — when you need it most, correlation converges toward one.`
+  },
+  recent: {
+    title: 'Most recent 24mo',
+    data: [
+      [1.00, 0.80, 0.48, 0.55, 0.08, 0.20],
+      [0.80, 1.00, 0.52, 0.60, 0.10, 0.12],
+      [0.48, 0.52, 1.00, 0.93, 0.15, 0.08],
+      [0.55, 0.60, 0.93, 1.00, 0.12, 0.05],
+      [0.08, 0.10, 0.15, 0.12, 1.00, 0.20],
+      [0.20, 0.12, 0.08, 0.05, 0.20, 1.00]
+    ],
+    narrative: `The most recent 24 months show correlations moderating slightly from the crisis peak but still elevated vs long-run averages. BTC to equities sits around <strong style="color:var(--orange);">+0.48</strong> — useful diversification at the margin, not a safe-haven narrative. The honest way to hold digital assets today is as a growth-seeking satellite with some diversification benefit, not as an uncorrelated hedge. Size accordingly.`
+  }
+};
+
+function corrColor(v){
+  if (v >= 0.6) return 'rgba(239,68,68,0.85)';
+  if (v >= 0.3) return 'rgba(245,158,11,0.85)';
+  if (v >= 0.0) return 'rgba(255,216,29,0.6)';
+  return 'rgba(34,197,94,0.85)';
+}
+function buildCorr(period){
+  const p = CORR_PERIODS[period];
+  document.getElementById('corr-title').textContent = 'Correlation matrix: ' + p.title;
+  document.getElementById('corr-narrative').innerHTML = p.narrative;
+
+  const grid = document.getElementById('corr-grid');
+  let html = '<div class="corr-cell header"></div>';
+  CORR_LABELS.forEach(l => html += `<div class="corr-cell header">${l}</div>`);
+  p.data.forEach((row, i) => {
+    html += `<div class="corr-cell row-header">${CORR_LABELS[i]}</div>`;
+    row.forEach(v => {
+      html += `<div class="corr-cell" style="background:${corrColor(v)};color:${v>=0.3?'var(--white)':'var(--dark)'};">${v.toFixed(2)}</div>`;
+    });
+  });
+  grid.innerHTML = html;
+}
+document.querySelectorAll('.cw-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cw-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    buildCorr(btn.dataset.period);
+  });
+});
+buildCorr('long');
+
+// ==================== CORE + SATELLITE ====================
+function buildCore(){
+  const total = +document.getElementById('cs-total').value;
+  const btc = +document.getElementById('cs-btc').value;
+  const eth = +document.getElementById('cs-eth').value;
+  const alt = +document.getElementById('cs-alt').value;
+  const stable = +document.getElementById('cs-stable').value;
+
+  const sum = btc + eth + alt + stable;
+  const warn = document.getElementById('cs-sum-warn');
+  if (sum !== 100) {
+    warn.textContent = `Total: ${sum}% (must equal 100%)`;
+    warn.style.color = sum > 100 ? RED : ORANGE;
+  } else {
+    warn.textContent = 'Total: 100% ✓';
+    warn.style.color = GREEN;
+  }
+  if (sum === 0) return;
+
+  const corePct = btc + eth;
+  const satPct = alt + stable;
+  document.getElementById('cs-core-pct').textContent = corePct + '%';
+  document.getElementById('cs-sat-pct').textContent = satPct + '%';
+
+  // Rough volatility estimate (annualized)
+  const VOLS = {btc: 0.65, eth: 0.85, alt: 1.10, stable: 0.05};
+  const weights = {btc:btc/sum, eth:eth/sum, alt:alt/sum, stable:stable/sum};
+  const portVol = Object.keys(weights).reduce((s,k)=>s + Math.pow(weights[k]*VOLS[k], 2), 0);
+  const estVol = Math.sqrt(portVol) * 1.3; // add correlation inflation
+  document.getElementById('cs-vol').textContent = (estVol*100).toFixed(0) + '%';
+
+  // Buckets
+  const buckets = [
+    {name: 'Bitcoin (BTC)', pct: btc, color: GOLD},
+    {name: 'Ethereum (ETH)', pct: eth, color: BLUE},
+    {name: 'Large-cap alts', pct: alt, color: PURPLE},
+    {name: 'Stablecoins / yield', pct: stable, color: GREEN}
+  ];
+  const bucketsEl = document.getElementById('cs-buckets');
+  bucketsEl.innerHTML = buckets.filter(b=>b.pct>0).map(b => {
+    const amt = total * b.pct / sum;
+    return `<div class="bucket-row">
+      <div class="b-name"><span style="display:inline-block;width:10px;height:10px;background:${b.color};border-radius:2px;margin-right:8px;"></span>${b.name}</div>
+      <div class="b-val">${fmtMoney(amt)}</div>
+      <div class="b-bar"><div class="b-bar-fill" style="width:${b.pct}%;background:${b.color};"></div></div>
+      <div class="b-pct">${b.pct}%</div>
+    </div>`;
+  }).join('');
+
+  // Pie chart
+  if (charts.cs) charts.cs.destroy();
+  charts.cs = new Chart(document.getElementById('cs-pie'), {
+    type:'doughnut',
+    data:{
+      labels: buckets.filter(b=>b.pct>0).map(b=>b.name),
+      datasets:[{data: buckets.filter(b=>b.pct>0).map(b=>b.pct), backgroundColor: buckets.filter(b=>b.pct>0).map(b=>b.color), borderColor: DARK2, borderWidth: 2}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'55%',
+      plugins:{
+        legend:{position:'bottom', labels:{color:FLORAL, font:{size:11, weight:600}, padding:8, boxWidth:10}},
+        tooltip:{backgroundColor:DARK2, borderColor:DARK3, borderWidth:1, titleColor:GOLD, bodyColor:FLORAL,
+          callbacks:{label:ctx=>ctx.label+': '+ctx.parsed+'% ('+fmtMoney(total*ctx.parsed/sum)+')'}}
+      }
+    }
+  });
+
+  // Callout
+  const c = document.getElementById('cs-callout');
+  if (btc >= 70 && eth <= 25 && alt <= 10) {
+    c.className = 'callout green';
+    c.innerHTML = `<strong>Classic 70/20/10 structure.</strong> BTC as the core conviction position, ETH as a primary satellite, small experimental weight. This is the structure most sophisticated allocators converge on. Clean, defensible, low cognitive overhead to manage.`;
+  } else if (btc >= 50) {
+    c.className = 'callout';
+    c.innerHTML = `BTC-weighted structure with satellite exposure. Core conviction is clear. Your ${estVol*100|0}% estimated volatility means a realistic bad year still costs 50–70% of position value — size the dollars you're comfortable with, not the percentage you're told to hold.`;
+  } else if (alt >= 20) {
+    c.className = 'callout orange';
+    c.innerHTML = `<strong>Heavy satellite tilt.</strong> ${alt}% in large-cap alts adds meaningful tail risk. In the last three cycles, the non-BTC/ETH category has seen median 90%+ drawdowns with many tokens never recovering. Defensible as a small experiment, risky as a structural position.`;
+  } else {
+    c.className = 'callout';
+    c.innerHTML = `Mixed structure without a dominant core. Consider whether this reflects a deliberate thesis or drift. The most successful long-term digital portfolios have tended to over-weight the most battle-tested asset (BTC) and treat everything else as satellites.`;
+  }
+}
+bind('cs-total', v => fmtMoney(v));
+bind('cs-btc', v => v + '%');
+bind('cs-eth', v => v + '%');
+bind('cs-alt', v => v + '%');
+bind('cs-stable', v => v + '%');
+['cs-total','cs-btc','cs-eth','cs-alt','cs-stable'].forEach(id => document.getElementById(id).addEventListener('input', buildCore));
+
+function setCorePreset(p){
+  const presets = {
+    btconly: {btc: 100, eth: 0, alt: 0, stable: 0},
+    '80-20': {btc: 80, eth: 20, alt: 0, stable: 0},
+    diverse: {btc: 60, eth: 20, alt: 10, stable: 10}
+  };
+  const m = presets[p];
+  Object.keys(m).forEach(k => {
+    document.getElementById('cs-'+k).value = m[k];
+    document.getElementById('cs-'+k+'-v').textContent = m[k] + '%';
+  });
+  document.querySelectorAll('#s-core .toggle-row button').forEach(b => b.classList.remove('on'));
+  document.getElementById('cs-preset-'+p).classList.add('on');
+  buildCore();
+}
+document.getElementById('cs-preset-btconly').addEventListener('click', () => setCorePreset('btconly'));
+document.getElementById('cs-preset-80-20').addEventListener('click', () => setCorePreset('80-20'));
+document.getElementById('cs-preset-diverse').addEventListener('click', () => setCorePreset('diverse'));
+buildCore();
+
+// ==================== DCA CALCULATOR ====================
+function buildDCA(){
+  const amt = +document.getElementById('dca-amt').value;
+  const mo = +document.getElementById('dca-mo').value;
+  const ret = +document.getElementById('dca-ret').value / 100;
+  const vol = +document.getElementById('dca-vol').value / 100;
+
+  const monthlyRet = ret / 12;
+  const monthlyVol = vol / Math.sqrt(12);
+
+  const labels = [];
+  const invested = [], median = [], optimistic = [], pessimistic = [];
+  let inv = 0, mVal = 0, oVal = 0, pVal = 0;
+
+  for (let m = 0; m <= mo; m++) {
+    labels.push('M'+m);
+    invested.push(inv);
+    median.push(mVal);
+    optimistic.push(oVal);
+    pessimistic.push(pVal);
+
+    inv += amt;
+    mVal = mVal * (1 + monthlyRet) + amt;
+    oVal = oVal * (1 + monthlyRet + monthlyVol * 0.8) + amt;
+    pVal = pVal * (1 + monthlyRet - monthlyVol * 0.8) + amt;
+    if (pVal < amt) pVal = amt;
+  }
+
+  document.getElementById('dca-invested').textContent = fmtMoney(inv);
+  document.getElementById('dca-end').textContent = fmtMoney(mVal);
+  const vsInv = inv > 0 ? ((mVal - inv) / inv * 100) : 0;
+  document.getElementById('dca-end-sub').textContent = (vsInv >= 0 ? '+' : '') + vsInv.toFixed(0) + '% vs invested';
+  document.getElementById('dca-range').textContent = fmtMoney(pVal) + '–' + fmtMoney(oVal);
+
+  if (charts.dca) charts.dca.destroy();
+  charts.dca = new Chart(document.getElementById('dca-chart'), lineCfg(labels, [
+    {label:'Total invested', data: invested, borderColor: MUTED, borderWidth: 2, fill:false, pointRadius:0, borderDash:[5,5]},
+    {label:'Expected', data: median, borderColor: GOLD, borderWidth: 3, fill:false, pointRadius:0, tension:0.2},
+    {label:'Optimistic (~75th)', data: optimistic, borderColor: GREEN, borderWidth: 2, fill:false, pointRadius:0, borderDash:[3,3]},
+    {label:'Pessimistic (~25th)', data: pessimistic, borderColor: RED, borderWidth: 2, fill:false, pointRadius:0, borderDash:[3,3]}
+  ], 'Month', 'Portfolio value'));
+
+  const c = document.getElementById('dca-callout');
+  if (vsInv > 30) {
+    c.className = 'callout green';
+    c.innerHTML = `<strong>Favorable DCA outcome.</strong> Over ${mo} months at ${fmtMoney(amt)}/month, the expected result is ${fmtMoney(mVal)} — ${vsInv.toFixed(0)}% above invested. But remember: 25th-percentile outcome is ${fmtMoney(pVal)}. Size the monthly contribution so even the pessimistic path doesn't change your life.`;
+  } else if (vsInv > 0) {
+    c.className = 'callout';
+    c.innerHTML = `Moderate DCA outcome expected: ${fmtMoney(mVal)} after ${fmtMoney(inv)} invested. The real value of DCA here is not maximizing return — it is smoothing out the emotional cost of buying during a drawdown. You are buying more when prices are low and less when they are high without having to decide.`;
+  } else {
+    c.className = 'callout orange';
+    c.innerHTML = `<strong>Negative scenario.</strong> Your return assumption (${(ret*100).toFixed(0)}%) produces a portfolio smaller than the amount invested over ${mo} months. Digital assets go through multi-year drawdowns. The DCA framework does not protect against being in a bad cycle — it only protects against being in the worst single day.`;
+  }
+}
+bind('dca-amt', v => fmtMoney(v));
+bind('dca-mo', v => v);
+bind('dca-ret', v => v + '%');
+bind('dca-vol', v => v + '%');
+['dca-amt','dca-mo','dca-ret','dca-vol'].forEach(id => document.getElementById(id).addEventListener('input', buildDCA));
+buildDCA();
+
+// ==================== DRAWDOWN STRESS TEST ====================
+function buildStress(){
+  const pos = +document.getElementById('ss-pos').value;
+  const nw = +document.getElementById('ss-nw').value;
+  const dd = +document.getElementById('ss-dd').value / 100;
+  const rec = +document.getElementById('ss-rec').value;
+
+  const bottom = pos * (1 + dd);
+  const loss = pos - bottom;
+  const lossPct = Math.abs(dd * 100);
+  const nwLossPct = (loss / nw) * 100;
+
+  document.getElementById('ss-bottom').textContent = fmtMoney(bottom);
+  document.getElementById('ss-loss').textContent = '−' + fmtMoney(loss);
+  document.getElementById('ss-loss-pct').textContent = '−' + lossPct.toFixed(0) + '% of position';
+  document.getElementById('ss-nw-loss').textContent = nwLossPct.toFixed(1) + '%';
+
+  // Build path: peak, decline to bottom, recovery
+  const declineMonths = 12;
+  const totalMonths = declineMonths + rec;
+  const labels = [];
+  const data = [];
+  for (let m = 0; m <= totalMonths; m++) {
+    labels.push('M'+m);
+    if (m <= declineMonths) {
+      const t = m / declineMonths;
+      data.push(pos * (1 - (1 - (1+dd)) * t));
+    } else {
+      const t = (m - declineMonths) / rec;
+      data.push(bottom + (pos - bottom) * t);
+    }
+  }
+
+  if (charts.ss) charts.ss.destroy();
+  charts.ss = new Chart(document.getElementById('ss-chart'), lineCfg(labels, [
+    {label:'Position value', data, borderColor: GOLD, borderWidth: 3, fill:'origin', backgroundColor:'rgba(255,216,29,0.1)', pointRadius:0, tension:0.2}
+  ], 'Month from peak', 'Position value'));
+
+  const c = document.getElementById('ss-callout');
+  if (nwLossPct > 15) {
+    c.className = 'callout red';
+    c.innerHTML = `<strong>Oversized position.</strong> A ${lossPct.toFixed(0)}% drawdown costs you ${nwLossPct.toFixed(1)}% of your investable net worth — enough to materially change your retirement timeline. This is above the threshold most advisors consider appropriate for a single asset class, let alone one with this volatility profile. Consider trimming to a level where this stress scenario is a survivable loss.`;
+  } else if (nwLossPct > 5) {
+    c.className = 'callout orange';
+    c.innerHTML = `<strong>Meaningful exposure.</strong> A realistic drawdown costs ${nwLossPct.toFixed(1)}% of your net worth. Survivable but painful. The real question is behavioral: if you watched this position go from ${fmtMoney(pos)} to ${fmtMoney(bottom)} over 12 months, would you hold through the recovery? Most people overestimate their tolerance until they're in it.`;
+  } else {
+    c.className = 'callout green';
+    c.innerHTML = `<strong>Contained downside.</strong> Even a ${lossPct.toFixed(0)}% drawdown only costs ${nwLossPct.toFixed(1)}% of net worth — roughly the sizing most sophisticated institutional allocators target. You can realistically hold through a full drawdown cycle without the position threatening your plan.`;
+  }
+}
+bind('ss-pos', v => fmtMoney(v));
+bind('ss-nw', v => fmtMoney(v));
+bind('ss-dd', v => v + '%');
+bind('ss-rec', v => v);
+['ss-pos','ss-nw','ss-dd','ss-rec'].forEach(id => document.getElementById(id).addEventListener('input', buildStress));
+document.querySelectorAll('.ss-preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = +btn.dataset.dd;
+    document.getElementById('ss-dd').value = v;
+    document.getElementById('ss-dd-v').textContent = v + '%';
+    buildStress();
+  });
+});
+buildStress();
+
+// ==================== SELF-CUSTODY DECISION TREE ====================
+const DT_NODES = {
+  start: {
+    label: 'START HERE',
+    type: 'start',
+    title: 'How big is your digital asset position?',
+    prompt: 'The custody choice is primarily a function of position size, frequency of activity, and risk tolerance. Start here.',
+    options: [
+      {label: 'Less than $5,000', next: 'small'},
+      {label: '$5,000 – $25,000', next: 'mid'},
+      {label: '$25,000 – $250,000', next: 'large'},
+      {label: 'More than $250,000', next: 'xlarge'}
+    ]
+  },
+  small: {
+    label: 'SMALL POSITION',
+    type: 'decision',
+    title: 'Do you trade actively or buy-and-hold?',
+    prompt: 'At this size, custody complexity usually costs more in friction than it saves in protection.',
+    options: [
+      {label: 'Buy and hold', next: 'leaf-etf-small'},
+      {label: 'DCA regularly', next: 'leaf-exchange-small'},
+      {label: 'Active DeFi/trading', next: 'leaf-hot-small'}
+    ]
+  },
+  mid: {
+    label: 'MID POSITION',
+    type: 'decision',
+    title: 'Is this retirement/long-term money or discretionary?',
+    prompt: 'At $5K–$25K the best custody depends on whether you want tax advantages or operational flexibility.',
+    options: [
+      {label: 'Long-term / retirement', next: 'leaf-etf-ira'},
+      {label: 'Discretionary / active', next: 'leaf-hardware-starter'}
+    ]
+  },
+  large: {
+    label: 'LARGE POSITION',
+    type: 'decision',
+    title: 'How comfortable are you with self-custody responsibility?',
+    prompt: 'Above $25K, leaving funds on an exchange is a meaningful counterparty risk. Self-custody becomes the default — if you can operate it safely.',
+    options: [
+      {label: 'Very comfortable', next: 'leaf-hardware'},
+      {label: 'Moderately comfortable', next: 'leaf-split'},
+      {label: 'Not comfortable', next: 'leaf-etf-large'}
+    ]
+  },
+  xlarge: {
+    label: 'VERY LARGE POSITION',
+    type: 'decision',
+    title: 'Who should have visibility and access?',
+    prompt: 'Above $250K, single-signer custody is a single point of failure. Distributed custody is the standard.',
+    options: [
+      {label: 'Just me', next: 'leaf-hardware-xl'},
+      {label: 'Me + family', next: 'leaf-multisig'},
+      {label: 'Me + advisors', next: 'leaf-collab-custody'}
+    ]
+  },
+  'leaf-etf-small': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Spot ETF (IBIT, FBTC)',
+    prompt: 'For a small buy-and-hold position, a spot ETF inside a brokerage account is the highest ratio of protection to friction. Trades like a stock, fits in IRA/Roth, no seed phrase to lose. Skip self-custody until the position is material.'
+  },
+  'leaf-exchange-small': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Reputable U.S. exchange (Coinbase, Gemini)',
+    prompt: 'For small DCA amounts, a regulated U.S. exchange keeps mechanics simple. Enable 2FA with a hardware key (not SMS). Withdraw to cold storage if the position grows past $25K or you are holding for more than two years.'
+  },
+  'leaf-hot-small': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Hot wallet (MetaMask / Rabby) with discipline',
+    prompt: 'For active DeFi with small amounts, a hot wallet is the only way to operate. Compartmentalize: keep only what you need for this week in the hot wallet. Revoke token approvals monthly with revoke.cash. Never sign a transaction you do not fully understand.'
+  },
+  'leaf-etf-ira': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Spot BTC ETF inside Roth IRA',
+    prompt: 'This is often the single most tax-efficient way to hold digital assets for strategic tech sellers. Gains compound tax-free. No crypto-specific record keeping. No custody risk. For long-term money, this beats almost every self-custody setup on total after-tax return.'
+  },
+  'leaf-hardware-starter': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Ledger or Trezor hardware wallet',
+    prompt: 'At $5K–$25K of active holdings, a hardware wallet is the right graduation from exchange custody. Order directly from the manufacturer. Write the seed phrase on paper or steel. Test the recovery on a fresh device before funding. Never enter the seed in software.'
+  },
+  'leaf-hardware': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Hardware wallet + tested recovery plan',
+    prompt: 'Hardware wallet is the right primary custody. Critical: your seed phrase recovery has to be tested, not just stored. Buy a second device, wipe it, and restore the seed. If it works, you know the plan works. If it does not, fix it now rather than discover the problem when you lose access.'
+  },
+  'leaf-split': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Split: ETF for long-term + hardware for active',
+    prompt: 'Put the retirement-oriented portion in a spot ETF inside a tax-advantaged account. Keep the discretionary portion in a hardware wallet. Two different tools for two different jobs. Reduces custody complexity on the long-term money without forcing ETF friction on the active portion.'
+  },
+  'leaf-etf-large': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Spot ETF — specifically',
+    prompt: 'If you are not comfortable with hardware wallet mechanics, the spot ETF is the correct answer — not "figure it out." Custody failure is the single most common way large holders lose positions. An ETF removes that risk entirely in exchange for the fund fee (~0.2%/year). Pay the fee and sleep well.'
+  },
+  'leaf-hardware-xl': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Hardware wallet with geographic redundancy',
+    prompt: 'Two hardware wallets, two locations, two copies of the seed phrase on steel. Consider a passphrase (25th word) for an additional layer. At this size, document your recovery plan so your family can access the position if something happens to you. Do not leave that to improvisation.'
+  },
+  'leaf-multisig': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Multisig (Casa, Unchained, or self-hosted)',
+    prompt: 'Multisig requires multiple signatures to move funds. Typical setup: 3-of-5 keys across different devices and locations. No single compromise drains the position. Coordinate with family so keys can be passed on. Budget $200–$1000/year for managed multisig services, or roll your own if you have the operational security skill.'
+  },
+  'leaf-collab-custody': {
+    label: 'RECOMMENDED',
+    type: 'leaf',
+    title: 'Collaborative custody with institutional provider',
+    prompt: 'For very large positions with advisor/family involvement, services like Unchained Capital, Casa, or institutional custodians (Coinbase Custody, Anchorage) offer collaborative custody — you hold keys, the provider holds one, with clear inheritance protocols. This is what family offices use. Not cheap, but appropriate at this scale.'
+  }
+};
+let dtPath = ['start'];
+function renderDT(){
+  const container = document.getElementById('dt-container');
+  container.innerHTML = '';
+  dtPath.forEach((nodeId, idx) => {
+    const node = DT_NODES[nodeId];
+    const div = document.createElement('div');
+    div.className = 'dt-node ' + node.type;
+    let html = `<div class="dt-label">${node.label}</div><h4>${node.title}</h4><p>${node.prompt}</p>`;
+    if (node.options && idx === dtPath.length - 1) {
+      html += '<div class="dt-options">';
+      node.options.forEach(opt => {
+        html += `<button class="dt-btn" data-next="${opt.next}">${opt.label} →</button>`;
+      });
+      html += '</div>';
+    }
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+  if (dtPath.length > 1) {
+    const resetDiv = document.createElement('div');
+    resetDiv.style.cssText = 'text-align:center;margin-top:8px;';
+    resetDiv.innerHTML = '<button class="dt-btn" id="dt-reset" style="max-width:220px;background:var(--gold);color:var(--dark);">↺ Start over</button>';
+    container.appendChild(resetDiv);
+    document.getElementById('dt-reset').addEventListener('click', () => { dtPath = ['start']; renderDT(); sendHeight(); });
+  }
+  document.querySelectorAll('.dt-btn[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      dtPath.push(btn.dataset.next);
+      renderDT();
+      sendHeight();
+    });
+  });
+}
+renderDT();
+
+// ==================== AI TWIN ====================
+// Set avatar source (inline base64 JPEG for offline rendering)
+const AVATAR_B64 = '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';
+document.getElementById('twin-avatar-img').src = 'data:image/jpeg;base64,' + AVATAR_B64;
+
+const lessonFAQ = [
+  {
+    keys: ['how much digital', 'allocation size', 'how much should i allocate', 'how much crypto', 'what percentage'],
+    answer: `The honest answer: **most sophisticated allocators land between 1% and 5% of investable net worth** in digital assets. That's the range where endowments, pension funds, and advisor models typically sit right now.\n\nWhy that range instead of something bigger?\n\nBecause three things have to be true simultaneously for digital to belong in a portfolio, and the sizing reflects the weakest link:\n\n1. **Upside case** — you believe there's a real chance BTC or ETH appreciates meaningfully over 10+ years\n2. **Downside tolerance** — a realistic drawdown (−70% in 2022, −85% in 2014) doesn't break your plan\n3. **Operational capacity** — you can actually manage custody, taxes, and behavioral risk without blowing yourself up on mechanics\n\nA 3% position satisfies all three for most people. A 20% position satisfies #1, fails #2, and makes #3 existential. That's why the retail "YOLO 30% into crypto" crowd burned out across every cycle while BlackRock and Harvard's endowment kept allocating at 1–3% and compounded quietly.\n\nUse the Allocation Sizer tab to see where your specific inputs land you. The formula accounts for risk tolerance, conviction, horizon, and existing concentration — because your digital sizing shouldn't be identical to mine or anyone else's.`
+  },
+  {
+    keys: ['btc core', 'ethereum satellite', 'core satellite', 'why bitcoin core', 'btc vs eth', 'bitcoin first'],
+    answer: `The core/satellite framing is how most sophisticated allocators structure the digital slice of a portfolio:\n\n**Core: Bitcoin (70–80% of digital allocation).** Bitcoin has the longest track record, the most institutional infrastructure, the deepest regulatory clarity, and the cleanest use case (digital scarce asset, monetary hedge). Every other digital asset is building on top of assumptions BTC has already battle-tested. If you own nothing else in the space, you own BTC.\n\n**Primary satellite: Ethereum (15–25%).** ETH is a different bet than BTC. It's programmable financial infrastructure, with a working application ecosystem and a staking yield. Higher correlation to BTC (around 0.80) means it doesn't deeply diversify within the digital bucket, but it does diversify the thesis — BTC is money, ETH is infrastructure.\n\n**Experimental satellites (0–10%).** Large-cap alts (SOL, others), stablecoin yield, or specific DeFi positions. Treat as experiments, not structural positions. The historical record is brutal — in every cycle, most of the "next Ethereum" candidates have gone to zero or near-zero. Size accordingly.\n\nThe discipline of this structure is not about getting rich faster. It's about keeping the position manageable through a full cycle without blowing yourself up on the speculative end.`
+  },
+  {
+    keys: ['dca', 'lump sum', 'dollar cost average', 'should i dca', 'entry strategy'],
+    answer: `**Both approaches are defensible. DCA is safer for most sellers.**\n\nThe math on lump-sum vs DCA: if you had perfect information and knew the market direction, lump-sum wins about 2/3 of the time historically. Markets trend up, delay costs expected return.\n\nBut you don't have perfect information about digital assets specifically. The volatility is 3–5x traditional equities. A lump-sum entry the week before a 50% drawdown is psychologically devastating in a way equities rarely are — and that devastation causes people to sell at the bottom, which is where DCA actually shines.\n\n**My default recommendation for most strategic sellers:**\n\n- **DCA over 12–24 months** for the initial position. Smooths entry price across different regimes.\n- **After you've built the target position**, rebalance annually rather than continue DCA'ing.\n- **Avoid "buy the dip" heroics.** Fixed schedule, fixed amount, zero decisions. The emotional cost of trying to time a volatile asset class is almost always higher than the return differential.\n\nThe DCA Calculator tab lets you play with monthly amounts and duration against realistic return/volatility profiles. Run the scenario for 12 months vs 24 vs 36 and see what changes. The dollar cost difference is usually smaller than the behavioral cost difference.`
+  },
+  {
+    keys: ['spot etf', 'self custody', 'etf vs self', 'coinbase', 'hardware wallet', 'custody'],
+    answer: `The custody decision is primarily a function of **position size, tax situation, and operational capacity**:\n\n**Spot ETF (IBIT, FBTC):**\n- Best for: long-term BTC exposure, IRA/Roth eligibility, cleanest tax treatment, zero custody risk\n- Cost: ~0.2% annual fee\n- Who should use it: most strategic sellers for the core of their digital allocation, especially if they want it inside a tax-advantaged account\n\n**Reputable U.S. exchange (Coinbase, Gemini):**\n- Best for: small positions under $25K, active trading, DCA programs\n- Risks: exchange failure (remember FTX), frozen withdrawals, 2FA compromise\n- Rule: never hold more than you can afford to lose to a single counterparty\n\n**Hardware wallet (Ledger, Trezor):**\n- Best for: long-term holdings above $25K that you want to self-custody\n- Setup requires: actual skill, tested recovery plan, secure seed storage\n- Risk: you lose access forever if you mismanage the seed phrase\n\n**Multisig (Casa, Unchained):**\n- Best for: very large positions ($250K+) and family/generational wealth\n- Cost: $200–$1,000/year for managed services\n- Benefit: no single point of failure\n\n**My actual recommendation for a typical strategic tech seller with a modest position:** Spot BTC ETF inside Roth IRA if possible, regular brokerage if not. The tax efficiency and zero-custody-risk combination beats almost every self-custody setup on total after-tax return. Self-custody is for bigger positions, specific privacy requirements, or DeFi participation — not for most long-term holders.`
+  },
+  {
+    keys: ['tax', 'tax mistake', 'tax treatment', 'wash sale', 'capital gains crypto', 'short term vs long term'],
+    answer: `Every digital transaction is a tax event. The three biggest tax mistakes strategic tech sellers make:\n\n**1. Trading altcoins inside the same wallet and assuming no tax is owed.**\nEvery swap (BTC → ETH → SOL → USDC) is a taxable event at fair market value at the time of the swap. I've seen sellers build enormous tax liabilities they didn't know existed, across hundreds of DeFi transactions. If you're in this bucket, engage a crypto-specialized CPA now — the cost is much smaller than the IRS interest and penalties.\n\n**2. Selling within 12 months and losing long-term treatment.**\nThe difference between month 11 and month 13 can be the difference between 37% ordinary rate and 15% long-term rate. If you have a green position near the holding-period line, waiting is often the single highest-ROI financial move you can make. Calendar the dates.\n\n**3. Untracked staking yield.**\nStaking rewards are ordinary income at fair market value on the date of receipt. If you're auto-compounding, you owe tax on each reward event even though you never "received" cash. The IRS is now issuing letters about unreported staking. If you stake, you need block-by-block records.\n\nThe Tax Treatment matrix in the Playground shows all the baselines. Before doing anything significant, it's worth reviewing with a CPA who specializes in digital assets. The rules are complex, change yearly, and are enforced in ways most traditional tax pros don't fully understand.`
+  },
+  {
+    keys: ['drawdown', 'stress test', 'crash', 'lose everything', '80% drop', 'hold through'],
+    answer: `Here is the behavioral test that matters more than any math: **imagine your digital position falling 70% over 12 months and staying down for 24 more.** Can you hold without panic-selling? If no, your position is too large regardless of what any sizing model tells you.\n\nThe historical record is brutal:\n- 2014 cycle: BTC drawdown was −85%, recovery took 18 months\n- 2018 cycle: −84%, recovery took 36 months\n- 2022 cycle: −76% for BTC, −82% for ETH, 24-month recovery\n\nThese are not tail risk. These are the normal behavior of the asset class across every cycle since 2013. Any sizing decision that assumes the worst won't happen is fighting the base rate.\n\n**Three things that help you hold through drawdowns:**\n\n1. **Size the position so the dollar loss is survivable.** If a 70% drawdown represents more than 5% of your net worth, the position is too big for most people.\n\n2. **Separate the position from your daily portfolio awareness.** Spot ETF in Roth IRA is ideal — you can't check it every day, and there's no action you can take. This removes behavioral risk by design.\n\n3. **Write your "hold until" letter in advance.** When you first take the position, write down exactly what thesis you're holding for and what would falsify it. Open that letter only during drawdowns. It reminds you why the position exists and prevents thesis drift toward panic selling.\n\nThe Drawdown Stress Test in the Playground is the best antidote to oversizing. Run a realistic −70% against your position. If the number that comes out is one you cannot stomach, the position is too large. Reduce before the drawdown arrives — not during.`
+  },
+  {
+    keys: ['smart money', 'institutional', 'why institutions', 'blackrock', 'endowment', 'smart allocator'],
+    answer: `The case isn't that institutions are always right — they're not. The case is that institutions that specialize in capital preservation and survived multiple decades of markets have all converged on a small, deliberate allocation, and they did it independently.\n\nHarvard, Yale, Stanford endowments began allocating to digital assets in the late 2010s. BlackRock launched a spot ETF that took in over $10B of inflows in its first year. Paul Tudor Jones and Stan Druckenmiller — generational macro investors who would have every reason to be skeptical — have publicly disclosed allocations. Pension funds in Wisconsin and Michigan added exposure through public vehicles. Fidelity, Goldman, and a long list of wealth management arms now run digital asset teams.\n\nThree themes recur in every allocator memo I've read:\n\n1. **Optionality on a monetary regime change.** If the dollar's reserve status shifts over 20 years, owning a non-sovereign, fixed-supply digital asset provides meaningful hedge — at a tiny cost if the thesis fails.\n\n2. **Uncorrelated return potential, imperfectly.** The correlation has risen post-2020, but over long windows BTC still contributes diversification. In a portfolio already dominated by equities, that matters.\n\n3. **Positive convexity at small size.** A 2% position has asymmetric payoff: the downside is capped at 2% of the portfolio, the upside is theoretically much larger. At that size, it's insurance for one scenario and upside participation in another.\n\nThe key pattern: sophisticated allocators **take positions that can't hurt them**. That's the discipline to borrow, regardless of your view on the asset class itself.`
+  },
+  {
+    keys: ['skeptic', 'crypto bad', 'ponzi', 'why invest', 'argument against'],
+    answer: `The skeptical case is worth steelmanning, because it's the most common reason I talk sellers out of rushing in:\n\n**1. Most "cryptocurrencies" really are worthless.** The long tail — 20,000+ tokens — is a casino with marketing. The overwhelming majority go to zero. Retail investors who don't distinguish between BTC/ETH and everything else are gambling.\n\n**2. The volatility is punishing for most people's behavioral tolerance.** Even good outcomes have been preceded by drawdowns that caused most holders to sell at the bottom. Buying BTC at $1,000 in 2013 required holding through a drop to $170 to reach $70,000. Most people did not hold.\n\n**3. The regulatory landscape is still unsettled.** Future tax treatment, security status, ETF approvals, and custody rules could shift in ways that change the math meaningfully. You're underwriting policy risk.\n\n**4. The utility case beyond "store of value" is still unproven.** Most "crypto solves X" claims from 2017 have not panned out. ETH's DeFi ecosystem has real usage, but it's tiny relative to the market cap implied by speculation.\n\n**5. Energy, environmental, and geopolitical critiques are legitimate.** Bitcoin mining consumes meaningful energy. Reasonable people weight that cost differently.\n\nAll of those are real concerns. My response is not that they're wrong — it's that a **1–5% allocation** is what the critique justifies. Small enough that the critique's downside doesn't break the portfolio. Large enough that the upside case gets expressed if it plays out. The error is the size, not the category.`
+  },
+  {
+    keys: ['maximalist', 'bitcoin max', 'hyperbitcoinization', 'twenty percent', 'all in'],
+    answer: `The maximalist case is interesting, but as a portfolio allocation it's unreliable for most strategic tech sellers. Here's why:\n\nThe maximalist argument is usually: "If BTC goes to $1M, a 1% allocation is missed generational wealth. Go 25%+ or don't bother."\n\nThe math is superficially correct. The problem is it ignores two things:\n\n**1. The path matters.** Even if BTC reaches $1M in 20 years, the path to get there almost certainly includes another −70% to −85% drawdown. A 25% position through a realistic drawdown costs 17–21% of net worth. That's the size at which people abandon portfolios they don't understand, not because they got the long-term call wrong — because they sold at the bottom.\n\n**2. The probability-weighted upside is still asymmetric at smaller size.** At 3% allocation, a 10x return over 15 years turns 3% of net worth into 30%. That's not missed generational wealth. That's one of the best risk-adjusted outcomes in your portfolio. The incremental return from going from 3% to 25% is real but much smaller than most maximalists imply — because you're adding size to the same bet without adding diversification.\n\n**3. Maximalists underweight concentration risk in income.** Most strategic tech sellers already have 100% of their income at a single tech company. Adding 30%+ of their assets to a single speculative asset class is doubling down on concentration risk in ways that compound during tech downturns — exactly when you might need the money.\n\nThe discipline: treat your digital position as a bet. Size the bet so that winning changes your life and losing doesn't destroy it. At the numbers most maximalists recommend, losing destroys it. That's not strategy — it's leverage.`
+  },
+  {
+    keys: ['ira', 'roth', 'retirement account', '401k', 'tax advantaged'],
+    answer: `For strategic tech sellers, **the Roth IRA is often the single most tax-efficient vehicle** for holding digital assets. Here's why:\n\n- Gains compound tax-free forever\n- Distributions in retirement come out tax-free\n- Spot BTC and ETH ETFs (IBIT, FBTC, ETHA) trade like stocks inside a Roth\n- No crypto-specific record-keeping nightmare\n- No custody risk — same protections as any brokerage\n\n**The mechanics:**\n\nMost strategic tech sellers have a Roth 401(k) through work and may be over the Roth IRA income limit ($230K MAGI married, $146K single for 2026). Two workarounds:\n\n1. **Mega backdoor Roth** if your 401(k) plan supports after-tax contributions. You can put tens of thousands per year in, convert to Roth, and direct it into spot BTC ETF.\n\n2. **Backdoor Roth conversion** ($7,000/year limit, but works for anyone regardless of income). Contribute to traditional, convert to Roth, buy the ETF.\n\n3. **Self-directed IRA** with a crypto custodian if you want to hold actual BTC inside tax-advantaged wrapper. More complex, more expensive, specific use cases only.\n\n**The ordering I recommend:**\n\n1. Fill the Roth IRA space first with your digital allocation — this is the highest-leverage tax move available.\n2. Then fill taxable brokerage with more digital exposure if you're still under your target.\n3. Avoid traditional (pre-tax) 401(k) for crypto if possible — taking gains out as ordinary income decades from now is the worst tax treatment available.\n\nThe Tax Treatment tab in the Playground shows the full picture. But the punchline: **the ETF-in-Roth combination beats almost every self-custody setup on total after-tax return for most strategic sellers.**`
+  },
+  {
+    keys: ['when to sell', 'take profits', 'exit strategy', 'rebalance crypto'],
+    answer: `Three honest rules for exiting digital positions without regret:\n\n**1. Set a target allocation and rebalance to it annually.**\nIf you decided on 3% and your position grows to 6%, sell half back to target. You're not predicting the top — you're enforcing the plan you wrote when you could think clearly. Do this regardless of whether you think the rally has further to run.\n\n**2. Trim into strength, not weakness.**\nThe biggest mistake I see: sellers hold through the run-up, then panic-sell during the drawdown, giving back most of the gain. Trimming during the run is the opposite emotional pattern — it feels like you're missing out, but it's what actually locks in the outcome. Your future self will not regret it.\n\n**3. Never sell the core 70% position unless the thesis has actually broken.**\nWrite your exit thesis when you first buy. Examples: "I will sell BTC if fixed supply is compromised, nation-state adoption reverses substantively, or the asset underperforms broad equities by 50%+ over a rolling 10-year window." Check against that thesis quarterly. Don't sell because price fell. Don't sell because a headline scared you.\n\n**What to do with proceeds:**\n\n- Rebalance into your underweight buckets (bonds, international, cash if low)\n- Pay down high-interest debt if it exists\n- Fill tax-advantaged accounts\n- Fund specific goals (house down payment, kid's education, business launch capital)\n\nThe worst use of proceeds is putting them back into whatever is currently hot. That just rebuilds concentration somewhere else.`
+  }
+];
+
+function findAnswer(q){
+  const lower = q.toLowerCase();
+  for (const item of lessonFAQ){
+    if (item.keys.some(k => lower.includes(k))) return item.answer;
+  }
+  return null;
+}
+
+function escapeHTML(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderMarkdownLite(s){
+  s = escapeHTML(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return s.replace(/\n/g, '<br>');
+}
+
+function addMessage(role, text){
+  const wrap = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if (role === 'twin'){
+    d.innerHTML = `<div class="msg-meta">AI TWIN</div>${renderMarkdownLite(text)}`;
+  } else {
+    d.textContent = text;
+  }
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function addClaudeHandoff(question){
+  const wrap = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg twin';
+  const claudeURL = 'https://claude.ai/new?q=' + encodeURIComponent(
+    "I'm working through a lesson from The Purposeful Performer called 'Why the Smartest Money Is Quietly Moving Into Digital Assets.' " +
+    "It covers allocation sizing for digital assets (BTC, ETH, satellites), correlation behavior, core/satellite structure, DCA entry, drawdown stress testing, tax treatment, and self-custody decisions for strategic tech sellers. " +
+    "My question: " + question
+  );
+  d.innerHTML = `<div class="msg-meta">AI TWIN</div>
+    That question goes a little beyond what this Twin is scoped to answer (Lesson 6 only).
+    <br><br>
+    Want a deeper answer? I'll hand you off to Claude with the lesson context pre-loaded.
+    <br><br>
+    <a href="${claudeURL}" target="_blank" rel="noopener" style="display:inline-block;background:var(--gold);color:var(--dark);padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Ask Claude →</a>
+    <span style="font-size:12px;color:var(--muted);margin-left:8px;">(free, sign-in required)</span>`;
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function submit(q){
+  if (!q || !q.trim()) return;
+  addMessage('user', q.trim());
+  document.getElementById('chat-input').value = '';
+  setTimeout(() => {
+    const ans = findAnswer(q);
+    if (ans) addMessage('twin', ans);
+    else addClaudeHandoff(q);
+  }, 400);
+}
+
+document.getElementById('chat-send').addEventListener('click', () => {
+  submit(document.getElementById('chat-input').value);
+});
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submit(e.target.value);
+});
+document.querySelectorAll('#suggested button').forEach(b => {
+  b.addEventListener('click', () => submit(b.textContent));
+});
+
+</script>
+</body>
+</html>
